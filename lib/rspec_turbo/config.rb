@@ -11,6 +11,7 @@ module RSpecTurbo
   #   RSPEC_TURBO_MAX               number of parallel workers (default: nproc)
   #   RSPEC_TURBO_LOG_DIR           where per-worker logs live
   #   RSPEC_TURBO_FORCE_SETUP=1     recreate test DBs even if cached
+  #   RSPEC_TURBO_SKIP_SEED=1       skip db:seed during setup (suite seeds itself)
   #   RSPEC_TURBO_PROGRESS_INTERVAL seconds between CI progress lines
   #   COVERAGE=1                    merge SimpleCov results after the run
   #   JUNIT_DIR=path                emit JUnit XML per worker into this dir
@@ -32,6 +33,11 @@ module RSpecTurbo
       flag = ENV["RSPEC_TURBO_FORCE_SETUP"] || ENV["RSPEC_PARALLEL_FORCE_SETUP"]
 
       %w[1 true yes].include?(flag.to_s.downcase)
+    end
+
+    # See DbSetup#setup_command for why an app would want this.
+    def skip_seed?
+      %w[1 true yes].include?(ENV["RSPEC_TURBO_SKIP_SEED"].to_s.downcase)
     end
 
     def progress_interval = Integer(ENV.fetch("RSPEC_TURBO_PROGRESS_INTERVAL", "30"))
